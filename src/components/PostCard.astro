@@ -1,0 +1,13 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { authorOf, date } from '../lib';
+
+const { post } = Astro.props as { post: CollectionEntry<'posts'> };
+const author = await authorOf(post);
+---
+
+<li>
+	<a href={`/posts/${post.id}/`}>{post.data.title}</a>
+	<p class="meta">{date(post.data.date)}{author && ` · ${author.data.title}`}</p>
+	{post.data.summary && <p>{post.data.summary}</p>}
+</li>

@@ -1,0 +1,34 @@
+---
+import { marked } from 'marked';
+import Base from '../layouts/Base.astro';
+import PostCard from '../components/PostCard.astro';
+import { home, posts } from '../lib';
+
+const page = home();
+const all = await posts();
+---
+
+<Base>
+	<h1>{page.title}</h1>
+	{page.intro && <p class="intro">{page.intro}</p>}
+	{
+		(page.sections ?? [])
+			.filter((section) => !section.hidden)
+			.map((section) =>
+				section.type === 'posts' ? (
+					<section class="posts">
+						{section.heading && <h2>{section.heading}</h2>}
+						<ul>
+							{all.slice(0, section.count ?? 3).map((post) => <PostCard post={post} />)}
+						</ul>
+					</section>
+				) : (
+					<section class="text">
+						{section.heading && <h2>{section.heading}</h2>}
+						<Fragment set:html={marked.parse(section.text ?? '')} />
+						{section.image && <img src={section.image} alt="" />}
+					</section>
+				)
+			)
+	}
+</Base>
